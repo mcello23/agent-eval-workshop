@@ -1,0 +1,98 @@
+name: Course progress
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LABS: 01 02 03 04 05 06
+
+jobs:
+  grade:
+    if: github.repository != 'mcello23/agent-eval-workshop' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Mark labs as grading
+        run: |
+          for lab in $LABS; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state=pending -f context="course/lab-$lab" \
+              -f description="Grading lab $lab" -f target_url="$RUN_URL"
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Grade labs
+        run: |
+          echo "| Lab | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          post_failed=0
+          for lab in $LABS; do
+            code=0
+            npm run --silent "check:$lab" || code=$?
+            case "$code" in
+              0) state=success; text="Lab $lab passes" ;;
+              1) state=failure; text="Lab $lab still fails" ;;
+              *) state=error; text="Lab $lab could not be graded" ;;
+            esac
+            posted=0
+            for wait in 5 15 0; do
+              if gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+                -f state="$state" -f context="course/lab-$lab" \
+                -f description="$text" -f target_url="$RUN_URL"; then
+                posted=1
+                break
+              fi
+              sleep "$wait"
+            done
+            if [ "$posted" = 1 ]; then
+              echo "$lab" >> "$RUNNER_TEMP/graded"
+            else
+              echo "::warning::Could not post the status for lab $lab"
+              echo "$lab|$state|$text" >> "$RUNNER_TEMP/unposted"
+              post_failed=1
+            fi
+            echo "| $lab | $text |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$post_failed"
+
+      - name: Close labs left pending
+        if: failure() || cancelled()
+        run: |
+          touch "$RUNNER_TEMP/graded" "$RUNNER_TEMP/unposted"
+          for lab in $LABS; do
+            grep -qx "$lab" "$RUNNER_TEMP/graded" && continue
+            state=error
+            text="Grading did not finish"
+            line=$(grep "^$lab|" "$RUNNER_TEMP/unposted" | tail -n 1 || true)
+            if [ -n "$line" ]; then
+              state=$(echo "$line" | cut -d'|' -f2)
+              text=$(echo "$line" | cut -d'|' -f3)
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state="$state" -f context="course/lab-$lab" \
+              -f description="$text" -f target_url="$RUN_URL" || true
+          done

@@ -1,0 +1,13 @@
+{
+  "name": "AI Agent & RAG Eval Workshop",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vitest.explorer",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}

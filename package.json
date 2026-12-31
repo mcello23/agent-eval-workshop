@@ -1,0 +1,42 @@
+{
+  "name": "agent-eval-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Six break-and-fix AI Agent & RAG evaluation labs covering deterministic tool-call trajectories, calibrated LLM-as-judge (Cohen's kappa), RAG hallucination & abstention, pass^k reliability + cost/latency SLAs, Braintrust/LangSmith/Langfuse trace sinks, and CI regression gates.",
+  "homepage": "https://www.marcelo-costa.com/courses/agent-evals",
+  "bugs": {
+    "url": "https://github.com/mcello23/agent-eval-workshop/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcello23/agent-eval-workshop.git"
+  },
+  "license": "MIT",
+  "author": "Marcelo Costa",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "check:01": "node scripts/check-lab.mjs 01",
+    "check:02": "node scripts/check-lab.mjs 02",
+    "check:03": "node scripts/check-lab.mjs 03",
+    "check:04": "node scripts/check-lab.mjs 04",
+    "check:05": "node scripts/check-lab.mjs 05",
+    "check:06": "node scripts/check-lab.mjs 06",
+    "check:all": "node scripts/check-lab.mjs all",
+    "verify:solutions": "node scripts/check-lab.mjs all --solution",
+    "verify:broken": "node scripts/check-lab.mjs all --expect-fail",
+    "typecheck": "tsc --noEmit",
+    "typecheck:solutions": "tsc -p tsconfig.solutions.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "~5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
