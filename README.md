@@ -2,7 +2,7 @@
 
 ![CI](../../actions/workflows/ci.yml/badge.svg)
 
-Six break-and-fix TypeScript evaluation labs built for the interactive course **[Testing AI Agents, RAG & LLM Judges in CI](https://www.marcelo-costa.com/courses/agent-evals)**.
+Six break-and-fix TypeScript evaluation labs built for the interactive course **[Testing AI Agents, RAG & LLM Judges in CI](https://www.marcelo-costa.com/courses/agent-evals · [Watch Full 2K YouTube Course](https://www.youtube.com/watch?v=VJyirK7AjTY))**.
 
 Want the full polyglot (**TypeScript + Python 3.12 Pydantic/asyncio**) production reference harness with multi-trial `pass^k`, OpenTelemetry traces, standalone HTML scorecards, and live **Braintrust / LangSmith / Langfuse** exporters? Check out **[mcello23/agent-eval-harness](https://github.com/mcello23/agent-eval-harness)**.
 
